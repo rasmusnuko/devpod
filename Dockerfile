@@ -28,6 +28,13 @@ ENV LC_ALL=en_US.UTF-8
 #     your-package-here \
 #     && rm -rf /var/lib/apt/lists/*
 
+# ── Docker-in-Docker (socket passthrough) ────────────────────────────────────
+# Uncomment to run Docker commands inside the container.
+# Also uncomment the docker.sock volume in docker-compose.yml.
+# RUN apt-get update && apt-get install -y \
+#     docker.io \
+#     && rm -rf /var/lib/apt/lists/*
+
 # ─────────────────────────────────────────────────────────────────────────────
 
 RUN mkdir -p /var/run/sshd

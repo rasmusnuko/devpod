@@ -46,6 +46,24 @@ for role, user in secrets["users"].items():
 
     print(f"  [{role}] user '{username}' configured")
 
+# Seed dotfiles into every user's home (only copies files that don't exist yet,
+# so re-creating the container won't overwrite changes made inside).
+import glob as _glob, shutil as _shutil
+dotfiles_src = "/run/dotfiles"
+if os.path.isdir(dotfiles_src):
+    all_dotfiles = _glob.glob(f"{dotfiles_src}/.*") + _glob.glob(f"{dotfiles_src}/*")
+    for _role, _user in secrets["users"].items():
+        _uname = _user["username"]
+        for src in all_dotfiles:
+            fname = os.path.basename(src)
+            if not fname or fname in (".", ".."):
+                continue
+            dst = f"/home/{_uname}/{fname}"
+            if not os.path.exists(dst):
+                _shutil.copy2(src, dst)
+                subprocess.run(["chown", f"{_uname}:{_uname}", dst], check=True)
+    print("  dotfiles seeded into user homes")
+
 PYEOF
 
 # Configure SSH

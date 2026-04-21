@@ -1,0 +1,11 @@
+# SSH config snippet — append to ~/.ssh/config on your HOST machine.
+# Adjust Host, Port, and User to match your .env and secrets.json.
+#
+# After adding this, connect with:   ssh ubuntu-dev
+
+Host ubuntu-dev
+    HostName localhost
+    Port 2222
+    User dev
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null

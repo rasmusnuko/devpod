@@ -1,0 +1,21 @@
+# ~/.gitconfig — seeded by devpod template
+# Fill in your name and email before committing
+
+[user]
+    name  = Your Name
+    email = you@example.com
+
+[core]
+    editor     = vim
+    autocrlf   = input
+    whitespace = trailing-space,space-before-tab
+
+[pull]
+    rebase = false
+
+[alias]
+    st  = status
+    co  = checkout
+    br  = branch
+    lg  = log --oneline --graph --decorate --all
+    undo = reset --soft HEAD~1

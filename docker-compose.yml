@@ -8,9 +8,15 @@ services:
       - "${SSH_PORT:-2222}:22"
     volumes:
       - ./secrets.json:/run/config/secrets.json:ro
+      - ./dotfiles:/run/dotfiles:ro
       # ── Add your repo volumes below ──────────────────────────────────────────
       # - /absolute/path/to/your/repo:/home/<dev-username>/repo-name
       # - /another/repo:/home/<dev-username>/another-repo
+      # ─────────────────────────────────────────────────────────────────────────
+      # ── Docker-in-Docker (socket passthrough) ────────────────────────────────
+      # Uncomment to allow running Docker commands inside the container.
+      # Also uncomment the docker.io install block in Dockerfile.
+      # - /var/run/docker.sock:/var/run/docker.sock
       # ─────────────────────────────────────────────────────────────────────────
       - dev-home:/home
     environment:
