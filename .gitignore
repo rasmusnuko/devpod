@@ -1,0 +1,5 @@
+# Never commit real secrets
+secrets.json
+
+# Local environment overrides
+.env

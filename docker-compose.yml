@@ -1,0 +1,20 @@
+services:
+  ubuntu-dev:
+    build: .
+    container_name: ${CONTAINER_NAME:-ubuntu-dev}
+    hostname: ${CONTAINER_NAME:-ubuntu-dev}
+    restart: unless-stopped
+    ports:
+      - "${SSH_PORT:-2222}:22"
+    volumes:
+      - ./secrets.json:/run/config/secrets.json:ro
+      # ── Add your repo volumes below ──────────────────────────────────────────
+      # - /absolute/path/to/your/repo:/home/<dev-username>/repo-name
+      # - /another/repo:/home/<dev-username>/another-repo
+      # ─────────────────────────────────────────────────────────────────────────
+      - dev-home:/home
+    environment:
+      - TZ=${TIMEZONE:-UTC}
+
+volumes:
+  dev-home:
