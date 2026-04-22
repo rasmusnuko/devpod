@@ -1,5 +1,5 @@
-# Never commit real secrets
-secrets.json
+# Never commit real user credentials
+users.json
 
 # Local environment overrides
 .env

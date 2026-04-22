@@ -23,6 +23,11 @@ ENV LANG=en_US.UTF-8
 ENV LANGUAGE=en_US:en
 ENV LC_ALL=en_US.UTF-8
 
+# ── Claude Code ───────────────────────────────────────────────────────────────
+RUN apt-get update && apt-get install -y nodejs npm \
+    && npm install -g @anthropic-ai/claude-code \
+    && rm -rf /var/lib/apt/lists/*
+
 # ── Add your packages here ────────────────────────────────────────────────────
 # RUN apt-get update && apt-get install -y \
 #     your-package-here \

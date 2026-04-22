@@ -1,0 +1,31 @@
+{
+  "users": {
+    "admin": {
+      "username": "admin",
+      "password": "change_me_admin",
+      "sudo": true,
+      "shell": "/bin/bash",
+      "groups": [],
+      "ssh_public_key": "",
+      "anthropic_api_key": ""
+    },
+    "dev": {
+      "username": "dev",
+      "password": "change_me_dev",
+      "sudo": false,
+      "shell": "/bin/bash",
+      "groups": [],
+      "ssh_public_key": "",
+      "anthropic_api_key": ""
+    },
+    "extra_user": {
+      "username": "alice",
+      "password": "change_me_alice",
+      "sudo": false,
+      "shell": "/bin/bash",
+      "groups": [],
+      "ssh_public_key": "",
+      "anthropic_api_key": ""
+    }
+  }
+}

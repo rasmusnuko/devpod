@@ -34,3 +34,6 @@ fi
 # Add ~/bin and ~/.local/bin to PATH if present
 [ -d "$HOME/bin" ]        && PATH="$HOME/bin:$PATH"
 [ -d "$HOME/.local/bin" ] && PATH="$HOME/.local/bin:$PATH"
+
+# Load Anthropic API key if set in users.json
+[ -f "$HOME/.anthropic_key" ] && . "$HOME/.anthropic_key"

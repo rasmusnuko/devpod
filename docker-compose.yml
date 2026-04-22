@@ -7,7 +7,7 @@ services:
     ports:
       - "${SSH_PORT:-2222}:22"
     volumes:
-      - ./secrets.json:/run/config/secrets.json:ro
+      - ./users.json:/run/config/users.json:ro
       - ./dotfiles:/run/dotfiles:ro
       # ── Add your repo volumes below ──────────────────────────────────────────
       # - /absolute/path/to/your/repo:/home/<dev-username>/repo-name

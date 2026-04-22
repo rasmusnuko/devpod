@@ -21,13 +21,13 @@ shell:
 
 # SSH into the container as the dev user (reads SSH_PORT from .env or defaults to 2222)
 ssh-dev:
-	ssh -p $${SSH_PORT:-2222} $$(python3 -c "import json; print(json.load(open('secrets.json'))['users']['dev']['username'])") localhost
+	ssh -p $${SSH_PORT:-2222} $$(python3 -c "import json; print(json.load(open('users.json'))['users']['dev']['username'])") localhost
 
-# Print a ready-to-paste ~/.ssh/config block based on your .env and secrets.json
+# Print a ready-to-paste ~/.ssh/config block based on your .env and users.json
 ssh-config:
 	@PORT=$$(grep '^SSH_PORT' .env 2>/dev/null | cut -d= -f2 | tr -d '[:space:]' || echo 2222); \
 	NAME=$$(grep '^CONTAINER_NAME' .env 2>/dev/null | cut -d= -f2 | tr -d '[:space:]' || echo ubuntu-dev); \
-	DEV=$$(python3 -c "import json; print(json.load(open('secrets.json'))['users']['dev']['username'])" 2>/dev/null || echo dev); \
+	DEV=$$(python3 -c "import json; print(json.load(open('users.json'))['users']['dev']['username'])" 2>/dev/null || echo dev); \
 	echo "# Append to ~/.ssh/config:"; \
 	echo ""; \
 	echo "Host $$NAME"; \

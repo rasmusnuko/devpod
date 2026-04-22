@@ -1,38 +1,41 @@
 #!/bin/bash
 set -e
 
-SECRETS_FILE="/run/config/secrets.json"
+USERS_FILE="/run/config/users.json"
 
-if [ ! -f "$SECRETS_FILE" ]; then
-    echo "ERROR: secrets.json not found at $SECRETS_FILE"
-    echo "Mount your secrets.json: - ./secrets.json:/run/config/secrets.json:ro"
+if [ ! -f "$USERS_FILE" ]; then
+    echo "ERROR: users.json not found at $USERS_FILE"
+    echo "Mount your users.json: - ./users.json:/run/config/users.json:ro"
     exit 1
 fi
 
 python3 - <<'PYEOF'
-import json, subprocess, os, sys
+import json, subprocess, os, glob, shutil
 
-secrets_path = "/run/config/secrets.json"
+with open("/run/config/users.json") as f:
+    config = json.load(f)
 
-with open(secrets_path) as f:
-    secrets = json.load(f)
-
-for role, user in secrets["users"].items():
+for role, user in config["users"].items():
     username = user["username"]
     password = user["password"]
+    shell    = user.get("shell", "/bin/bash")
 
-    result = subprocess.run(["id", username], capture_output=True)
-    if result.returncode != 0:
-        subprocess.run(["useradd", "-m", "-s", "/bin/bash", username], check=True)
+    if subprocess.run(["id", username], capture_output=True).returncode != 0:
+        subprocess.run(["useradd", "-m", "-s", shell, username], check=True)
+    else:
+        subprocess.run(["usermod", "-s", shell, username], check=True)
 
     subprocess.run(["bash", "-c", f"echo '{username}:{password}' | chpasswd"], check=True)
 
-    if role == "admin":
+    if user.get("sudo", role == "admin"):
         subprocess.run(["usermod", "-aG", "sudo", username], check=True)
-        sudoers_line = f"{username} ALL=(ALL) NOPASSWD:ALL\n"
         with open(f"/etc/sudoers.d/{username}", "w") as f:
-            f.write(sudoers_line)
+            f.write(f"{username} ALL=(ALL) NOPASSWD:ALL\n")
         os.chmod(f"/etc/sudoers.d/{username}", 0o440)
+
+    for group in user.get("groups", []):
+        subprocess.run(["groupadd", "-f", group], check=True)
+        subprocess.run(["usermod", "-aG", group, username], check=True)
 
     ssh_key = user.get("ssh_public_key", "").strip()
     if ssh_key:
@@ -44,15 +47,24 @@ for role, user in secrets["users"].items():
         os.chmod(ssh_dir, 0o700)
         os.chmod(f"{ssh_dir}/authorized_keys", 0o600)
 
+    api_key = user.get("anthropic_api_key", "").strip()
+    key_file = f"/home/{username}/.anthropic_key"
+    if api_key:
+        with open(key_file, "w") as f:
+            f.write(f'export ANTHROPIC_API_KEY="{api_key}"\n')
+        subprocess.run(["chown", f"{username}:{username}", key_file], check=True)
+        os.chmod(key_file, 0o600)
+    elif os.path.exists(key_file):
+        os.remove(key_file)
+
     print(f"  [{role}] user '{username}' configured")
 
 # Seed dotfiles into every user's home (only copies files that don't exist yet,
 # so re-creating the container won't overwrite changes made inside).
-import glob as _glob, shutil as _shutil
 dotfiles_src = "/run/dotfiles"
 if os.path.isdir(dotfiles_src):
-    all_dotfiles = _glob.glob(f"{dotfiles_src}/.*") + _glob.glob(f"{dotfiles_src}/*")
-    for _role, _user in secrets["users"].items():
+    all_dotfiles = glob.glob(f"{dotfiles_src}/.*") + glob.glob(f"{dotfiles_src}/*")
+    for _role, _user in config["users"].items():
         _uname = _user["username"]
         for src in all_dotfiles:
             fname = os.path.basename(src)
@@ -60,7 +72,7 @@ if os.path.isdir(dotfiles_src):
                 continue
             dst = f"/home/{_uname}/{fname}"
             if not os.path.exists(dst):
-                _shutil.copy2(src, dst)
+                shutil.copy2(src, dst)
                 subprocess.run(["chown", f"{_uname}:{_uname}", dst], check=True)
     print("  dotfiles seeded into user homes")
 
