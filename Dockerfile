@@ -28,6 +28,14 @@ RUN apt-get update && apt-get install -y nodejs npm \
     && npm install -g @anthropic-ai/claude-code \
     && rm -rf /var/lib/apt/lists/*
 
+# ── .NET development ──────────────────────────────────────────────────────────
+RUN apt-get update && apt-get install -y \
+    dotnet-sdk-8.0 \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
+    DOTNET_NOLOGO=1
+
 # ── Add your packages here ────────────────────────────────────────────────────
 # RUN apt-get update && apt-get install -y \
 #     your-package-here \
