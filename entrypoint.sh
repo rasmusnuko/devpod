@@ -9,6 +9,15 @@ if [ ! -f "$USERS_FILE" ]; then
     exit 1
 fi
 
+# Resolve dotfiles source: clone remote repo or fall back to local mount
+if [ -n "${DOTFILES_REPO:-}" ]; then
+    echo "Cloning dotfiles from $DOTFILES_REPO ..."
+    git clone --depth=1 "$DOTFILES_REPO" /tmp/dotfiles-clone
+    export DOTFILES_DIR=/tmp/dotfiles-clone
+else
+    export DOTFILES_DIR=/run/dotfiles
+fi
+
 python3 - <<'PYEOF'
 import json, subprocess, os, glob, shutil
 
@@ -61,7 +70,7 @@ for role, user in config["users"].items():
 
 # Seed dotfiles into every user's home (only copies files that don't exist yet,
 # so re-creating the container won't overwrite changes made inside).
-dotfiles_src = "/run/dotfiles"
+dotfiles_src = os.environ.get("DOTFILES_DIR", "/run/dotfiles")
 if os.path.isdir(dotfiles_src):
     all_dotfiles = glob.glob(f"{dotfiles_src}/.*") + glob.glob(f"{dotfiles_src}/*")
     for _role, _user in config["users"].items():

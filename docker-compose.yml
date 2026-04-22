@@ -21,6 +21,7 @@ services:
       - dev-home:/home
     environment:
       - TZ=${TIMEZONE:-UTC}
+      - DOTFILES_REPO=${DOTFILES_REPO:-}
 
 volumes:
   dev-home:
