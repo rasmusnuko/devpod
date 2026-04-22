@@ -4,7 +4,7 @@
       "username": "admin",
       "password": "change_me_admin",
       "sudo": true,
-      "shell": "/bin/bash",
+      "shell": "/bin/zsh",
       "groups": [],
       "ssh_public_key": "",
       "anthropic_api_key": ""
@@ -13,7 +13,7 @@
       "username": "dev",
       "password": "change_me_dev",
       "sudo": false,
-      "shell": "/bin/bash",
+      "shell": "/bin/zsh",
       "groups": [],
       "ssh_public_key": "",
       "anthropic_api_key": ""
@@ -22,7 +22,7 @@
       "username": "alice",
       "password": "change_me_alice",
       "sudo": false,
-      "shell": "/bin/bash",
+      "shell": "/bin/zsh",
       "groups": [],
       "ssh_public_key": "",
       "anthropic_api_key": ""

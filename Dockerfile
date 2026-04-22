@@ -23,6 +23,16 @@ ENV LANG=en_US.UTF-8
 ENV LANGUAGE=en_US:en
 ENV LC_ALL=en_US.UTF-8
 
+# ── Zsh + Oh My Zsh + tmux ───────────────────────────────────────────────────
+RUN apt-get update && apt-get install -y zsh tmux \
+    && rm -rf /var/lib/apt/lists/* \
+    && git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git /opt/oh-my-zsh \
+    && git clone --depth=1 https://github.com/zsh-users/zsh-autosuggestions \
+           /opt/oh-my-zsh/custom/plugins/zsh-autosuggestions \
+    && git clone --depth=1 https://github.com/zsh-users/zsh-syntax-highlighting \
+           /opt/oh-my-zsh/custom/plugins/zsh-syntax-highlighting \
+    && chmod -R 755 /opt/oh-my-zsh
+
 # ── Claude Code ───────────────────────────────────────────────────────────────
 RUN apt-get update && apt-get install -y nodejs npm \
     && npm install -g @anthropic-ai/claude-code \
